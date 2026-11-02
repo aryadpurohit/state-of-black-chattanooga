@@ -54,8 +54,8 @@ education_trend = pd.DataFrame({"Report year": [2022, 2024, 2026], "Education In
 # Glossary inventory for the housing/wealth topic. Items without report values are deliberately not plotted as numbers.
 housing_measures = pd.DataFrame([
     {"Measure": "Median home value", "What it helps examine": "Differences in the value of homes by race.", "Value included in this dashboard?": "No — not transcribed as a group value"},
-    {"Measure": "Owner-occupied housing", "What it helps examine": "The share of residents living in homes they own.", "Value included in this dashboard?": "No — not transcribed as a group value"},
-    {"Measure": "Renter-occupied housing", "What it helps examine": "The share of residents living in rented homes.", "Value included in this dashboard?": "No — not transcribed as a group value"},
+    {"Measure": "Owner-occupied housing", "What it helps examine": "The share of occupied housing units that are owner occupied, by householder race.", "Value included in this dashboard?": "Yes — 2024 ACS 1-year estimates"},
+    {"Measure": "Renter-occupied housing", "What it helps examine": "The share of occupied housing units that are renter occupied, by householder race.", "Value included in this dashboard?": "Yes — 2024 ACS 1-year estimates"},
     {"Measure": "Crowding in owner-occupied homes", "What it helps examine": "Housing conditions where more than one person occupies a room.", "Value included in this dashboard?": "No — not transcribed as a group value"},
     {"Measure": "Crowding in renter-occupied homes", "What it helps examine": "Housing conditions in renter-occupied homes.", "Value included in this dashboard?": "No — not transcribed as a group value"},
     {"Measure": "Employer business ownership", "What it helps examine": "Business ownership as one potential store of wealth.", "Value included in this dashboard?": "No — report notes this data was not updated"},
@@ -91,8 +91,8 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Housing & wealth figures are limited in the report summary. Missing group-level values are not estimated.")
 
-tab_overview, tab_housing, tab_education, tab_explore, tab_method = st.tabs([
-    "Overview", "Housing & Wealth", "Education", "Explore Data", "Sources & Methodology"
+tab_overview, tab_housing, tab_education, tab_method = st.tabs([
+    "Overview", "Housing & Wealth", "Education", "Sources & Methodology"
 ])
 
 with tab_overview:
@@ -154,7 +154,47 @@ with tab_housing:
             hover_data={"Weight within economics index (%)": True, "2026 parity score (%)": True})
         fig.update_layout(title="Economic index composition", coloraxis_colorbar_title="Parity score")
         st.plotly_chart(polish(fig, 330), use_container_width=True, config={"displaylogo": False})
-    st.markdown("### Housing and wealth measures covered in the report")
+    st.markdown("### Homeownership and renting in Hamilton County")
+    st.write("The 2024 American Community Survey provides a race-specific snapshot of occupied housing units by the race of the householder. The chart below compares the share of occupied units that are owner occupied or renter occupied.")
+
+    tenure = pd.DataFrame([
+        {"Householder group": "Black", "Owner occupied": 11716, "Renter occupied": 16956, "Total occupied": 28672,
+         "Owner MOE": 1585, "Renter MOE": 2502, "Total MOE": 1775},
+        {"Householder group": "White", "Owner occupied": 82383, "Renter occupied": 33955, "Total occupied": 116338,
+         "Owner MOE": 3186, "Renter MOE": 2721, "Total MOE": 2803},
+    ])
+    tenure["Owner occupied (%)"] = tenure["Owner occupied"] / tenure["Total occupied"] * 100
+    tenure["Renter occupied (%)"] = tenure["Renter occupied"] / tenure["Total occupied"] * 100
+    homeownership_gap = tenure.loc[tenure["Householder group"] == "White", "Owner occupied (%)"].iloc[0] - tenure.loc[tenure["Householder group"] == "Black", "Owner occupied (%)"].iloc[0]
+
+    chart_mode = st.radio("Display housing tenure as", ["Share of occupied units (%)", "Number of occupied units"], horizontal=True, key="tenure_chart_mode")
+    if chart_mode == "Share of occupied units (%)":
+        tenure_long = tenure.melt(id_vars="Householder group", value_vars=["Owner occupied (%)", "Renter occupied (%)"], var_name="Tenure", value_name="Share")
+        tenure_long["Tenure"] = tenure_long["Tenure"].str.replace(" (%)", "", regex=False)
+        tenure_fig = px.bar(tenure_long, x="Householder group", y="Share", color="Tenure", barmode="stack", text=tenure_long["Share"].round(1),
+            color_discrete_map={"Owner occupied": RED, "Renter occupied": "#888888"}, title="Occupied housing units by tenure")
+        tenure_fig.update_traces(texttemplate="%{text:.1f}%", textposition="inside", hovertemplate="%{x}<br>%{fullData.name}: %{y:.1f}%<extra></extra>")
+        tenure_fig.update_yaxes(range=[0, 100], ticksuffix="%", title="Share of occupied units")
+    else:
+        tenure_long = tenure.melt(id_vars="Householder group", value_vars=["Owner occupied", "Renter occupied"], var_name="Tenure", value_name="Units")
+        tenure_fig = px.bar(tenure_long, x="Householder group", y="Units", color="Tenure", barmode="group", text="Units",
+            color_discrete_map={"Owner occupied": RED, "Renter occupied": "#888888"}, title="Occupied housing units by tenure")
+        tenure_fig.update_traces(texttemplate="%{text:,}", textposition="outside")
+        tenure_fig.update_yaxes(title="Number of occupied units")
+    st.plotly_chart(polish(tenure_fig, 390), use_container_width=True, config={"displaylogo": False})
+
+    a, b, c = st.columns(3)
+    black_rate = tenure.loc[tenure["Householder group"] == "Black", "Owner occupied (%)"].iloc[0]
+    white_rate = tenure.loc[tenure["Householder group"] == "White", "Owner occupied (%)"].iloc[0]
+    a.metric("Black homeownership rate", f"{black_rate:.1f}%")
+    b.metric("White homeownership rate", f"{white_rate:.1f}%")
+    c.metric("Difference", f"{homeownership_gap:.1f} percentage points")
+    st.caption("Rates are calculated as owner-occupied units divided by total occupied units for each householder group. These figures describe the race of the householder, not every person in the household.")
+    with st.expander("View source counts and margins of error"):
+        st.dataframe(tenure[["Householder group", "Total occupied", "Total MOE", "Owner occupied", "Owner MOE", "Renter occupied", "Renter MOE"]], hide_index=True, use_container_width=True)
+        st.caption("ACS margins of error shown here apply to the unit counts. They are not margins of error for the calculated percentages.")
+
+    st.markdown("### Other housing and wealth measures")
     st.caption("The glossary lists these measures, but the current dashboard does not yet have validated race-specific values for every one. They are shown as a research inventory, not as measured results.")
     selected_measure = st.selectbox("Choose a measure to learn about", housing_measures["Measure"].tolist())
     detail = housing_measures[housing_measures["Measure"] == selected_measure].iloc[0]
@@ -221,29 +261,6 @@ with tab_education:
     Enrollment, attainment, achievement, and readiness are different kinds of measures. A gap is descriptive; it does not by itself explain why the gap exists.</div>
     """, unsafe_allow_html=True)
 
-with tab_explore:
-    st.markdown('<div class="eyebrow">04 / EXPLORE DATA</div>', unsafe_allow_html=True)
-    st.header("Search and download the indicators used here")
-    all_rows = []
-    for _, r in housing_weights.iterrows():
-        all_rows.append({"Topic": "Housing & Wealth / Economics context", "Indicator": f"{r['Measure']} parity score", "Value": r["2026 parity score (%)"], "Unit": "Parity score (%)", "Year": 2026, "Data status": "Reported score"})
-    for _, r in education.iterrows():
-        all_rows.append({"Topic": "Education", "Indicator": r["Indicator"], "Value": None, "Unit": "Black/White comparison available below", "Year": r["Year"], "Data status": "Selected outcome values"})
-    for _, r in housing_measures.iterrows():
-        all_rows.append({"Topic": "Housing & Wealth", "Indicator": r["Measure"], "Value": None, "Unit": "Not transcribed as a group value", "Year": "—", "Data status": r["Value included in this dashboard?"]})
-    df = pd.DataFrame(all_rows)
-    f1, f2 = st.columns([1, 2])
-    with f1:
-        topic = st.multiselect("Filter topics", df["Topic"].unique().tolist(), default=df["Topic"].unique().tolist())
-    with f2:
-        search = st.text_input("Search indicators", placeholder="Try homeownership, degree, poverty…")
-    view = df[df["Topic"].isin(topic)].copy()
-    if search.strip():
-        view = view[view["Indicator"].str.contains(search.strip(), case=False, na=False)]
-    st.caption(f"{len(view)} result(s)")
-    st.dataframe(view, hide_index=True, use_container_width=True)
-    st.download_button("Download filtered inventory (CSV)", view.to_csv(index=False).encode("utf-8"), "state_of_black_chattanooga_indicator_inventory.csv", "text/csv", disabled=view.empty)
-
 with tab_method:
     st.markdown('<div class="eyebrow">05 / SOURCES & METHODOLOGY</div>', unsafe_allow_html=True)
     st.header("Read the original research")
@@ -262,13 +279,23 @@ with tab_method:
     - Missing values have not been estimated or filled in.
     - This dashboard is descriptive and does not establish causation.
     """)
-    with st.expander("Download the data tables used in this dashboard"):
-        st.write("Education indicators")
-        st.dataframe(education, hide_index=True, use_container_width=True)
-        st.download_button("Download education source table", education.to_csv(index=False).encode("utf-8"), "education_source_table.csv", "text/csv")
-        st.write("Housing & Wealth / economics context")
-        st.dataframe(housing_weights, hide_index=True, use_container_width=True)
-        st.download_button("Download component table", housing_weights.to_csv(index=False).encode("utf-8"), "housing_wealth_context.csv", "text/csv")
+    with st.expander("Data sources and calculation notes"):
+        st.markdown("""
+        **Homeownership and renting**
+        - 2024 American Community Survey (ACS) 1-year estimates, Table B25003A: White alone householder.
+        - 2024 American Community Survey (ACS) 1-year estimates, Table B25003B: Black or African American alone householder.
+        - Geography: Hamilton County, Tennessee.
+        - Owner-occupied rate = owner-occupied units ÷ total occupied units × 100. Renter-occupied rate is calculated the same way.
+        - The published ACS margins of error for the counts are available in the Housing & Wealth section. Percentage margins of error are not calculated in this dashboard.
+
+        **State of Black Chattanooga indicators**
+        - Education comparisons and index scores are transcribed from the 2026 report summary. Underlying years vary by indicator.
+        - Parity scores are index measures, not raw percentages of residents experiencing an outcome.
+        - Missing values are not estimated. The dashboard is descriptive and does not establish causation.
+        """)
+        st.markdown("**Census table links**")
+        st.link_button("2024 ACS Table B25003A — White householder", "https://data.census.gov/table/ACSDT1Y2024.B25003A?g=050XX00US47065", use_container_width=True)
+        st.link_button("2024 ACS Table B25003B — Black householder", "https://data.census.gov/table/ACSDT1Y2024.B25003B?g=050XX00US47065", use_container_width=True)
 
 st.divider()
 st.caption("State of Black Chattanooga • Independent student data project • Source: State of Black Chattanooga 2026, S&P Global Market Intelligence")
