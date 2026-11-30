@@ -1,4 +1,10 @@
-streamlit
 pandas
-matplotlib
+numpy
+requests
+python-dotenv
+geopandas
+shapely
+pyproj
 plotly
+streamlit
+matplotlib
