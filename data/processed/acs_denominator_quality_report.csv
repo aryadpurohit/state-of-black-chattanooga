@@ -1,0 +1,13 @@
+Period,Race,Indicator,Zero Denominators,Negative or Sentinel Values,Missing Values
+2010,White,Poverty,1,0,0
+2010,White,Housing,1,0,0
+2010,Black,Poverty,8,0,0
+2010,Black,Housing,9,0,0
+2019,White,Poverty,2,0,0
+2019,White,Housing,2,0,0
+2019,Black,Poverty,6,0,0
+2019,Black,Housing,7,0,0
+2024,White,Poverty,2,0,0
+2024,White,Housing,2,0,0
+2024,Black,Poverty,5,0,0
+2024,Black,Housing,6,0,0

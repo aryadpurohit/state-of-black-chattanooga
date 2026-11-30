@@ -1,0 +1,9 @@
+Validation,Result,Status
+Expected records,18,Expected
+Actual records,18,Pass
+Unique neighborhoods,6,Pass
+Missing priority categories,0,Pass
+Missing poverty reliability assessments,0,Pass
+Missing homeownership reliability assessments,0,Pass
+Housing count mismatches,0,Pass
+Rows with zero owner estimates,3,Flagged for interpretation

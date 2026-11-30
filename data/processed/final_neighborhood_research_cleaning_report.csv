@@ -1,0 +1,8 @@
+Validation,Result,Status
+Expected record count,18,Pass
+Unique neighborhoods,6,Pass
+Unique neighborhood-period records,18,Pass
+Missing priority categories,0,Pass
+Missing reliability classifications,0,Pass
+Missing research caution notes,0,Pass
+Housing counts reconcile,0,Pass

@@ -1,0 +1,25 @@
+Period,Measure,Available,Unavailable,Negative MOEs,Infinite Values
+2010,White Poverty Rate MOE,76,1,0,0
+2010,Black Poverty Rate MOE,69,8,0,0
+2010,White Homeownership Rate MOE,76,1,0,0
+2010,Black Homeownership Rate MOE,68,9,0,0
+2010,Poverty Gap MOE,69,8,0,0
+2010,Homeownership Gap MOE,68,9,0,0
+2010,Poverty Parity Ratio MOE,68,9,0,0
+2010,Homeownership Parity Ratio MOE,67,10,0,0
+2019,White Poverty Rate MOE,75,2,0,0
+2019,Black Poverty Rate MOE,71,6,0,0
+2019,White Homeownership Rate MOE,75,2,0,0
+2019,Black Homeownership Rate MOE,70,7,0,0
+2019,Poverty Gap MOE,71,6,0,0
+2019,Homeownership Gap MOE,70,7,0,0
+2019,Poverty Parity Ratio MOE,71,6,0,0
+2019,Homeownership Parity Ratio MOE,69,8,0,0
+2024,White Poverty Rate MOE,75,2,0,0
+2024,Black Poverty Rate MOE,72,5,0,0
+2024,White Homeownership Rate MOE,75,2,0,0
+2024,Black Homeownership Rate MOE,71,6,0,0
+2024,Poverty Gap MOE,72,5,0,0
+2024,Homeownership Gap MOE,71,6,0,0
+2024,Poverty Parity Ratio MOE,72,5,0,0
+2024,Homeownership Parity Ratio MOE,71,6,0,0
