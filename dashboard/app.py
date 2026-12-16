@@ -71,7 +71,29 @@ div[role="radiogroup"] { align-items:stretch !important; border-bottom:1px solid
 div[role="radiogroup"] label { color:#c7c2bd !important; font-size:11px !important; font-weight:700 !important; letter-spacing:1px; text-transform:uppercase; position:relative; padding:10px 8px 14px 8px !important; margin-bottom:0 !important; border-bottom:2px solid transparent; transition:color .18s ease,border-color .18s ease; }
 div[role="radiogroup"] label:has(input:checked) { color:#fff !important; border-bottom:2px solid #df3442 !important; }
 div[role="radiogroup"] label:hover { color:#fff !important; }
-div[role="radiogroup"] label > div:first-child { display:none !important; }
+/* Hide Streamlit/BaseWeb radio indicators; keep the tab text and active underline. */
+div[data-testid="stRadio"] [data-baseweb="radio"] > div:first-child,
+div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child,
+div[data-testid="stRadio"] [role="radio"] > div:first-child,
+div[data-testid="stRadio"] [role="radiogroup"] label > div:first-child,
+div[data-testid="stRadio"] [role="radiogroup"] label > div > div:first-child {
+    display:none !important;
+    width:0 !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+}
+div[data-testid="stRadio"] [data-baseweb="radio"],
+div[data-testid="stRadio"] [role="radio"] {
+    gap:0 !important;
+}
+div[data-testid="stRadio"] input[type="radio"] {
+    position:absolute !important;
+    opacity:0 !important;
+    width:0 !important;
+    height:0 !important;
+}
 /* Editorial hero */
 .editorial-hero { position:relative; overflow:hidden; min-height:410px; margin:18px 0 26px 0; padding:62px 7% 54px 7%; border-radius:4px; border:1px solid #29282b; background-color:#151619; background-image:linear-gradient(90deg,rgba(13,14,16,.91) 0%,rgba(13,14,16,.70) 52%,rgba(13,14,16,.42) 100%),radial-gradient(circle at 30px 30px, transparent 0 25px, rgba(223,52,66,.17) 26px 27px, transparent 28px 42px),url("data:image/jpeg;base64,__CHATTANOOGA_PHOTO__"); background-size:cover,60px 60px,cover; background-position:center,center,center 43%; }
 .editorial-hero:after { content:''; position:absolute; right:7%; bottom:0; width:150px; height:78%; background:linear-gradient(to right,transparent 0 8%,var(--red) 8% 40%,transparent 40% 48%,var(--red) 48% 80%,transparent 80%); opacity:.95; }
